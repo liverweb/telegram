@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exclusive Access</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f0c20 0%, #15102a 50%, #060409 100%);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-main: #ffffff;
+            --text-muted: #a0aec0;
+            --accent-glow: rgba(0, 136, 204, 0.5); /* Telegram blue glow */
+            --btn-gradient: linear-gradient(90deg, #0088cc, #00a8ff);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Ambient background glow elements */
+        .ambient-glow {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(0, 136, 204, 0.15) 0%, transparent 70%);
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Main Container */
+        .profile-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px 24px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* Profile Elements */
+        .avatar-wrapper {
+            position: relative;
+            width: 110px;
+            height: 110px;
+            margin: 0 auto 20px;
+        }
+
+        .profile-avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: #1a1635; /* Placeholder fallback color */
+        }
+
+        .online-badge {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            width: 14px;
+            height: 14px;
+            background: #4cd137;
+            border: 2px solid #0f0c20;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #4cd137;
+        }
+
+        .username {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+            background: linear-gradient(180deg, #fff 0%, #cbd5e0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .bio {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 36px;
+            padding: 0 10px;
+        }
+
+        /* Action Button */
+        .cpa-btn {
+            display: block;
+            width: 100%;
+            padding: 16px 28px;
+            background: var(--btn-gradient);
+            color: #ffffff;
+            font-size: 1.05rem;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 136, 204, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cpa-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .cpa-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Shimmer animation effect on the button */
+        .cpa-btn::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -60%;
+            width: 30%;
+            height: 200%;
+            background: linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.2) 50%,
+                rgba(255, 255, 255, 0) 100-percent
+            );
+            transform: rotate(25deg);
+            animation: shimmer 3s infinite linear;
+        }
+
+        /* Notice text below button */
+        .notice {
+            font-size: 0.8rem;
+            color: #718096;
+            margin-top: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .notice svg {
+            width: 12px;
+            height: 12px;
+            fill: currentColor;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shimmer {
+            0% { left: -60%; }
+            30% { left: 140%; }
+            100% { left: 140%; }
+        }
+
+        /* Mobile specific spacing optimization */
+        @media (max-width: 480px) {
+            body {
+                padding: 16px;
+                align-items: flex-start;
+                padding-top: 12%
+            }
+            .profile-container {
+                padding: 32px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow"></div>
+
+    <div class="profile-container">
+        <!-- Profile Picture Section -->
+        <div class="avatar-wrapper">
+            <!-- Replace the src URL with your own image link -->
+            <img class="profile-avatar" src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=150&auto=format&fit=crop&q=80" alt="Profile Picture">
+            <div class="online-badge"></div>
+        </div>
+
+        <!-- Identity Section -->
+        <h1 class="username">@rim_channel</h1>
+        <p class="bio">Welcome to my official unlock page. Tap below to access the private feed and exclusive unreleased media gallery.</p>
+
+        <!-- Dynamic Action Button -->
+        <a  class="cpa-btn" href="https://appsave.store/sl/kgkl5">
+            View Exclusive Photos on Telegram
+        </a>
+
+        <!-- Sponsor/Unlock Notice -->
+        <p class="notice">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            Complete a quick sponsor offer to unlock access.
+        </p>
+    </div>
+
+    <script>
+        // CONFIGURATION: Replace this with your content locker or redirect link
+        const HREF_URL = "https://your-cpa-offer-link-here.com";
+
+        // Assign the link dynamically to the DOM element
+        document.getElementById('cpa-link').href = HREF_URL;
+    </script>
+</body>
+</html>
